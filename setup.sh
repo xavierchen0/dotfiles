@@ -49,10 +49,6 @@ if ! brew bundle check --file="${XDG_CONFIG_HOME}/Brewfile"; then
 fi
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing via Brewfile" 
 
-# -- Install debugpy for debugging Python
-uv venv ~/.virtualenvs/debugpy
-uv pip install --python ~/.virtualenvs/debugpy debugpy
-
 # -- helper function to verify correctness of symlink --
 # --   if destination missing, create the link
 # --   if already links to the intended file or directory, skip
