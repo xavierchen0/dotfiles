@@ -31,7 +31,6 @@ brew "ghostscript"                             # For PDFs
 brew "bitwarden-cli"                           # CLI for password manager
 brew "pgcli"                                   # Postgres DB Interface
 brew "postgresql@18"                           # Postgres DB
-brew "node"                                    # Latest node
 brew "hugo"                                    # Static-site generator
 brew "go"                                      # Golang programming language
 brew "sass/sass/sass"                          # Dart Sass
