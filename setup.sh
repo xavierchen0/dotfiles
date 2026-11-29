@@ -39,8 +39,25 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing Gi
 
 # -- Git clone dotfiles --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Git Clone dotfiles" 
-if [[ ! -d ${XDG_CONFIG_HOME} ]]; then
-  git clone git@github.com:xavierchen0/dotfiles.git "${XDG_CONFIG_HOME}"
+dotfiles_repo="xavierchen0/dotfiles"
+if checkout_root=$(git -C "$XDG_CONFIG_HOME" rev-parse --show-toplevel 2>/dev/null) &&
+   [[ "$checkout_root" -ef "$XDG_CONFIG_HOME" ]]; then
+  origin=$(git -C "$XDG_CONFIG_HOME" config --local --get remote.origin.url) || origin=""
+  origin=${origin%/}
+  case "${origin%.git}" in
+    "git@github.com:$dotfiles_repo"|"ssh://git@github.com/$dotfiles_repo"|"https://github.com/$dotfiles_repo")
+      printf 'Reusing dotfiles checkout at %s\n' "$XDG_CONFIG_HOME" ;;
+    *)
+      printf 'Cannot use %s: expected a checkout of github.com/%s.\n' "$XDG_CONFIG_HOME" "$dotfiles_repo" >&2
+      exit 1 ;;
+  esac
+else
+  # Git accepts a missing or empty destination and refuses to overwrite existing files.
+  git clone "git@github.com:${dotfiles_repo}.git" "$XDG_CONFIG_HOME"
+fi
+if [[ ! -f "$XDG_CONFIG_HOME/Brewfile" ]]; then
+  printf 'Missing Brewfile in %s. Check the dotfiles checkout before running setup.\n' "$XDG_CONFIG_HOME" >&2
+  exit 1
 fi
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Git Clone dotfiles" 
 
