@@ -12,12 +12,6 @@ vim.o.shada = "'100,<50,s10,:1000,/100,@100,h" -- Limit ShaDa file (for startup 
 
 vim.o.confirm = true                           -- Provide confirm message
 
--- Enable all filetype plugins and syntax (if not enabled, for better startup)
-vim.cmd("filetype plugin indent on")
-if vim.fn.exists("syntax_on") ~= 1 then
-  vim.cmd("syntax enable")
-end
-
 -- Sync with computer's clipboard
 vim.o.clipboard = "unnamedplus"
 
@@ -47,11 +41,9 @@ vim.o.foldnestmax = 10      -- Limit number of fold levels
 vim.o.foldtext = ""         -- Show text under fold with its highlighting
 
 -- Editing ====================================================================
-vim.o.autoindent = true        -- Use auto indent
 vim.o.expandtab = true         -- Convert tabs to spaces
 vim.o.formatoptions = "rqnl1j" -- Improve comment editing
 vim.o.ignorecase = true        -- Ignore case during search
-vim.o.incsearch = true         -- Show search matches while typing
 vim.o.inccommand = "split"     -- Preview substitutions live, as you type!
 vim.o.infercase = true         -- Infer case in built-in completion
 vim.o.shiftwidth = 2           -- Use this number of spaces for indentation
