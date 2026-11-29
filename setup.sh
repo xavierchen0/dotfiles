@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 # ==========================================================
 # My setup code for a new machine (MacOS)
@@ -22,8 +23,10 @@ XDG_CONFIG_HOME="$HOME/.config"
 # -- Install Homebrew --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing Homebrew" 
 if ! command -v brew &> /dev/null; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+  brew_installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+  /bin/bash -c "$brew_installer"
+  brew_shellenv=$(/opt/homebrew/bin/brew shellenv)
+  eval "$brew_shellenv"
 fi
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing Homebrew" 
 
@@ -37,7 +40,7 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing Gi
 # -- Git clone dotfiles --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Git Clone dotfiles" 
 if [[ ! -d ${XDG_CONFIG_HOME} ]]; then
-  git clone git@github.com:xavierchen0/dotfiles.git ${XDG_CONFIG_HOME}
+  git clone git@github.com:xavierchen0/dotfiles.git "${XDG_CONFIG_HOME}"
 fi
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Git Clone dotfiles" 
 
