@@ -3,8 +3,7 @@ brew "git"                                     # git init
 brew "neovim"                                  # Best editor
 brew "felixkratz/formulae/borders",            # Coloured window borders
      trusted: true
-brew "jandedobbeleer/oh-my-posh/oh-my-posh",   # Shell Prompt
-     trusted: true
+brew "oh-my-posh"                              # Shell Prompt
 brew "lazygit"                                 # Git GUI
 brew "ffmpeg"                                  # Video editing (yazi)
 brew "sevenzip"                                # Archive (yazi)
