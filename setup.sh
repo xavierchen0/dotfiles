@@ -63,6 +63,7 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Git Clone dot
 
 # -- Install software and packages via Brew bundle --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing via Brewfile" 
+export XDG_CONFIG_HOME
 brew bundle install --file="${XDG_CONFIG_HOME}/Brewfile" --verbose --no-upgrade
 brew bundle cleanup --file="${XDG_CONFIG_HOME}/Brewfile"
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing via Brewfile" 
