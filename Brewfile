@@ -2,9 +2,9 @@
 brew "git"                                     # git init
 brew "neovim"                                  # Best editor
 brew "felixkratz/formulae/borders",            # Coloured window borders
-     trusted: true             
+     trusted: true
 brew "jandedobbeleer/oh-my-posh/oh-my-posh",   # Shell Prompt
-     trusted: true             
+     trusted: true
 brew "lazygit"                                 # Git GUI
 brew "ffmpeg"                                  # Video editing (yazi)
 brew "sevenzip"                                # Archive (yazi)
@@ -41,7 +41,7 @@ brew "sass/sass/sass"                          # Dart Sass
 cask "karabiner-elements"                      # Keyboard macros and mapping
 cask "displaylink"                             # Support multiple monitors on Macbook Pro
 cask "nikitabobko/tap/aerospace",              # Tiling manager
-     trusted: true             
+     trusted: true
 cask "firefox"                                 # Browser
 cask "google-chrome"                           # Browser
 cask "wezterm"                                 # Terminal
