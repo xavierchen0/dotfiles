@@ -6,7 +6,6 @@
 # Required steps:
 #   - Ensure that SSH keys are downloaded into local machine,
 #     and added to ssh agent.
-#   - (Work) Create work gitconfig and place it in root
 # ===========================================================
 
 # -- Authenticate once --
@@ -18,7 +17,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No color
 
 # -- Init variables --
-XDG_CONFIG_HOME="$HOME/.config/"
+XDG_CONFIG_HOME="$HOME/.config"
 
 # -- Install Homebrew --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing Homebrew" 
@@ -54,10 +53,29 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing vi
 uv venv ~/.virtualenvs/debugpy
 uv pip install --python ~/.virtualenvs/debugpy debugpy
 
-# -- Symlink files from .config to root dir
+# -- helper function to verify correctness of symlink --
+# --   if destination missing, create the link
+# --   if already links to the intended file or directory, skip
+# --   if something else occupies the destination, print the conflict and stop
+ensure_symlink() {
+  local source="$1" destination="$2"
+
+  if [[ -L "$destination" ]]; then
+    if [[ "$destination" -ef "$source" || "$(readlink "$destination")" == "$source" ]]; then
+      return 0
+    fi
+  fi
+
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    printf 'Cannot create link at %s: destination already exists.\n' "$destination" >&2
+    return 1
+  fi
+
+  ln -sh "$source" "$destination"
+}
+
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Creating symlinks" 
-ln -sf "${XDG_CONFIG_HOME}/zsh/.zshrc" "${HOME}/.zshrc"                           # zshrc
-ln -sf "${XDG_CONFIG_HOME}/git/.gitconfig" "${HOME}/.gitconfig"                   # general gitconfig
-ln -sf "${XDG_CONFIG_HOME}/git/.gitconfig-personal" "${HOME}/.gitconfig-personal" # personal gitconfig
-ln -sf "${HOME}/Library/Mobile Documents/com~apple~CloudDocs" "${HOME}/iCloud"
+ensure_symlink "${XDG_CONFIG_HOME}/zsh/.zshrc" "${HOME}/.zshrc" || exit 1
+ensure_symlink "${XDG_CONFIG_HOME}/git/.gitconfig" "${HOME}/.gitconfig" || exit 1
+ensure_symlink "${HOME}/Library/Mobile Documents/com~apple~CloudDocs" "${HOME}/iCloud" || exit 1
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Creating symlinks" 
