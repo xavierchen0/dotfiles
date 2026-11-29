@@ -14,13 +14,9 @@ require("conform").setup({
       -- To organize the imports.
       "ruff_organize_imports",
     },
-    tex = { "latexindent" },
     sql = { "sqlfluff" },
   },
   formatters = {
-    latexindent = {
-      append_args = { "-l" },
-    },
     prettier = {
       append_args = { "--prose-wrap=always" },
     },
