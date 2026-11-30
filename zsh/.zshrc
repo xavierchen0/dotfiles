@@ -94,5 +94,7 @@ export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 alias sioyek="/Applications/sioyek.app/Contents/MacOS/sioyek"
 
 # -- Competitive programming --
-co() { g++-16 -std=c++17 -O2 -o "${1%.*}" $1 -Wall; }
-run() { co $1 && ./${1%.*} & fg; }
+co() { g++-16 -std=c++17 -O2 -o "${1%.*}" "$1" -Wall -Wextra -Wconversion -Wshadow -Wfloat-equal -Wduplicated-cond -Wlogical-op; }
+cod() { g++-16 -std=c++17 -O1 -g -o "${1%.*}" "$1" -Wall -Wextra -Wconversion -Wshadow -Wfloat-equal -Wduplicated-cond -Wlogical-op -fsanitize=undefined,address -fno-sanitize-recover=all; }
+run() { co "$1" && ./"${1%.*}" & fg; }
+rund() { cod "$1" && ./"${1%.*}" & fg; }
