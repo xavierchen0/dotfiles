@@ -10,3 +10,6 @@ raycast/
 # pgcli
 pgcli/history
 pgcli/log
+
+# nvim
+nvim.log
