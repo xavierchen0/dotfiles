@@ -37,6 +37,7 @@ brew "go"                                      # Golang programming language
 brew "sass/sass/sass",                         # Dart Sass
      trusted: true
 brew "gcc"                                     # GCC compiler
+brew "gnu-time"                                # GNU program resource checker
 
 # -- Casks (GUI Apps) -- 
 cask "karabiner-elements"                      # Keyboard macros and mapping
