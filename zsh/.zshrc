@@ -60,6 +60,7 @@ fi
 # -- Init Homebrew env vars --
 eval "$(/opt/homebrew/bin/brew shellenv)"
 export HOMEBREW_BUNDLE_FILE="${XDG_CONFIG_HOME}/Brewfile"
+export PATH="${UV_TOOL_BIN_DIR:-$HOME/.local/bin}:$PATH" # QMK and other uv tools
 
 # -- Init autocomplete --
 autoload -Uz compinit
