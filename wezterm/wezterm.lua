@@ -264,17 +264,26 @@ wezterm.on("gui-startup", function(cmd)
     workspace = "resume",
     cwd = resume_cwd,
   })
+
   -- iCloud workspace
   local icloud_cwd = wezterm.home_dir .. "/iCloud"
   local icloud_tab1, icloud_t1_pane1, icloud_window = mux.spawn_window({
     workspace = "icloud",
     cwd = icloud_cwd,
   })
+
   -- personal-site workspace
   local personal_site_cwd = wezterm.home_dir .. "/dev/personal_site"
   local personal_site_tab1, personal_site_t1_pane1, personal_site_window = mux.spawn_window({
     workspace = "personal_site",
     cwd = personal_site_cwd,
+  })
+
+  -- competitive programming workspace
+  local cp_cwd = wezterm.home_dir .. "/dev/cp"
+  local cp_tab1, cp_t1_pane1, cp_window = mux.spawn_window({
+    workspace = "cp",
+    cwd = cp_cwd,
   })
 
   -- Set default workspace
