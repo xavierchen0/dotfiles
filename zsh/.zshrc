@@ -94,5 +94,5 @@ export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 alias sioyek="/Applications/sioyek.app/Contents/MacOS/sioyek"
 
 # -- Competitive programming --
-co() { g++ -std=c++17 -O2 -o "${1%.*}" $1 -Wall; }
+co() { g++-16 -std=c++17 -O2 -o "${1%.*}" $1 -Wall; }
 run() { co $1 && ./${1%.*} & fg; }
