@@ -9,6 +9,15 @@ set -eo pipefail
 #     and added to ssh agent.
 # ===========================================================
 
+# -- Install the Xcode Command Line Tools --
+if ! xcode-select -p >/dev/null 2>&1; then
+  xcode-select --install
+  printf 'Finish the installation in the macOS dialog. Setup will continue automatically (Ctrl-C to stop).\n'
+  until xcode-select -p >/dev/null 2>&1 && xcrun --find clang >/dev/null 2>&1; do
+    sleep 5
+  done
+fi
+
 # -- Authenticate once --
 sudo -v
 
@@ -67,6 +76,47 @@ export XDG_CONFIG_HOME
 brew bundle install --file="${XDG_CONFIG_HOME}/Brewfile" --verbose --no-upgrade
 brew bundle cleanup --file="${XDG_CONFIG_HOME}/Brewfile"
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing via Brewfile" 
+
+# -- Build Sioyek from https://github.com/ahrm/sioyek/discussions/1602 --
+install_sioyek() (
+  apps_dir="$1"
+  if [[ -x "$apps_dir/sioyek.app/Contents/MacOS/sioyek" ]]; then
+    printf 'Reusing %s/sioyek.app\n' "$apps_dir"
+    return 0
+  fi
+  if [[ -e "$apps_dir/sioyek.app" || -L "$apps_dir/sioyek.app" ]]; then
+    printf 'Cannot install Sioyek. Check the existing bundle at %s/sioyek.app.\n' "$apps_dir" >&2
+    return 1
+  fi
+
+  build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sioyek.XXXXXXXX")
+  trap 'rm -rf "$build_dir"' EXIT
+  git clone --branch development --depth 1 --recurse-submodules --shallow-submodules \
+    https://github.com/ahrm/sioyek "$build_dir"
+  cd "$build_dir"
+
+  jobs=$(getconf _NPROCESSORS_ONLN)
+  make -C mupdf -j"$jobs" HAVE_GLUT=no
+  qt_bin="$(brew --prefix qt)/bin"
+  macos_version=$(sw_vers -productVersion)
+  "$qt_bin/qmake" pdf_viewer_build_config.pro 'CONFIG+=non_portable' \
+    'QMAKE_CXXFLAGS+=-Wno-implicit-function-declaration' \
+    -after "QMAKE_MACOSX_DEPLOYMENT_TARGET=${macos_version%%.*}"
+  make -j"$jobs"
+
+  resources=sioyek.app/Contents/Resources
+  cp -R pdf_viewer/shaders "$resources/"
+  cp pdf_viewer/{prefs,prefs_user,keys,keys_user}.config tutorial.pdf "$resources/"
+  /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $PATH" sioyek.app/Contents/Info.plist
+  "$qt_bin/macdeployqt" sioyek.app -qmldir=pdf_viewer/touchui
+  codesign --force --deep --sign - sioyek.app
+  codesign --verify --deep --strict sioyek.app
+  mv -n sioyek.app "$apps_dir/"
+)
+
+printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing Sioyek"
+install_sioyek /Applications
+printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing Sioyek"
 
 # -- helper function to verify correctness of symlink --
 # --   if destination missing, create the link
