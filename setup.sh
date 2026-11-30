@@ -80,38 +80,81 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing vi
 # -- Build Sioyek from https://github.com/ahrm/sioyek/discussions/1602 --
 install_sioyek() (
   apps_dir="$1"
-  if [[ -x "$apps_dir/sioyek.app/Contents/MacOS/sioyek" ]]; then
-    printf 'Reusing %s/sioyek.app\n' "$apps_dir"
-    return 0
-  fi
-  if [[ -e "$apps_dir/sioyek.app" || -L "$apps_dir/sioyek.app" ]]; then
-    printf 'Cannot install Sioyek. Check the existing bundle at %s/sioyek.app.\n' "$apps_dir" >&2
-    return 1
+  app="$apps_dir/sioyek.app"
+  mupdf_version=1.28.7
+  mupdf_sha256=4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea
+
+  check_existing_app() {
+    if [[ -L "$app" || ! -x "$app/Contents/MacOS/sioyek" ||
+          "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist" 2>/dev/null)" != info.sioyek.sioyek ]]; then
+      printf 'Cannot install Sioyek. Check the existing bundle at %s.\n' "$app" >&2
+      return 1
+    fi
+  }
+
+  if [[ -e "$app" || -L "$app" ]]; then
+    check_existing_app || return 1
+    if [[ "$(plutil -extract SioyekMuPDFVersion raw "$app/Contents/Info.plist" 2>/dev/null)" == "$mupdf_version" ]] &&
+       codesign --verify --deep --strict "$app"; then
+      printf 'Reusing %s\n' "$app"
+      return 0
+    fi
   fi
 
   build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sioyek.XXXXXXXX")
   trap 'rm -rf "$build_dir"' EXIT
-  git clone --branch development --depth 1 --recurse-submodules --shallow-submodules \
-    https://github.com/ahrm/sioyek "$build_dir"
   cd "$build_dir"
+  git clone --branch development --depth 1 --recurse-submodules=zlib --shallow-submodules \
+    https://github.com/ahrm/sioyek source
 
-  jobs=$(getconf _NPROCESSORS_ONLN)
-  make -C mupdf -j"$jobs" HAVE_GLUT=no
+  # The release archive includes MuPDF's patched OpenJPEG.
+  curl -fLsS --retry 3 "https://mupdf.com/downloads/archive/mupdf-${mupdf_version}-source.tar.gz" -o mupdf.tar.gz
+  printf '%s  mupdf.tar.gz\n' "$mupdf_sha256" | shasum -a 256 -c -
+  mkdir -p source/mupdf
+  tar -xzf mupdf.tar.gz --strip-components 1 -C source/mupdf
+
   qt_bin="$(brew --prefix qt)/bin"
+  qt_version=$("$qt_bin/qmake" -query QT_VERSION)
+
+  cd source
+  printf 'Building Sioyek with MuPDF %s and Qt %s.\n' "$mupdf_version" "$qt_version"
+  jobs=$(getconf _NPROCESSORS_ONLN)
   macos_version=$(sw_vers -productVersion)
+  export MACOSX_DEPLOYMENT_TARGET="${macos_version%%.*}"
+  make -C mupdf -j"$jobs" HAVE_GLUT=no
   "$qt_bin/qmake" pdf_viewer_build_config.pro 'CONFIG+=non_portable' \
     'QMAKE_CXXFLAGS+=-Wno-implicit-function-declaration' \
-    -after "QMAKE_MACOSX_DEPLOYMENT_TARGET=${macos_version%%.*}"
+    -after "QMAKE_MACOSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET" "QMAKE_APPLE_DEVICE_ARCHS=$(uname -m)"
   make -j"$jobs"
 
   resources=sioyek.app/Contents/Resources
   cp -R pdf_viewer/shaders "$resources/"
   cp pdf_viewer/{prefs,prefs_user,keys,keys_user}.config tutorial.pdf "$resources/"
   /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $PATH" sioyek.app/Contents/Info.plist
+  plutil -insert SioyekMuPDFVersion -string "$mupdf_version" sioyek.app/Contents/Info.plist
   "$qt_bin/macdeployqt" sioyek.app -qmldir=pdf_viewer/touchui
   codesign --force --deep --sign - sioyek.app
-  codesign --verify --deep --strict sioyek.app
-  mv -n sioyek.app "$apps_dir/"
+
+  # Stage on the destination volume so macOS can replace the entire signed bundle safely.
+  stage_dir=$(mktemp -d "$apps_dir/.sioyek-install.XXXXXXXX")
+  trap 'rm -rf "$stage_dir" "$build_dir"' EXIT
+  mv sioyek.app "$stage_dir/"
+  codesign --verify --deep --strict "$stage_dir/sioyek.app"
+  if [[ -e "$app" || -L "$app" ]]; then
+    check_existing_app || return 1
+    /usr/bin/swift - "$app" "$stage_dir/sioyek.app" <<'SWIFT'
+import Foundation
+let installed = URL(fileURLWithPath: CommandLine.arguments[1])
+let replacement = URL(fileURLWithPath: CommandLine.arguments[2])
+_ = try FileManager.default.replaceItemAt(installed, withItemAt: replacement, options: .usingNewMetadataOnly)
+SWIFT
+  else
+    mv -n "$stage_dir/sioyek.app" "$apps_dir/"
+    if [[ -e "$stage_dir/sioyek.app" ]]; then
+      printf 'Another install created %s. Rerun setup to check it.\n' "$app" >&2
+      return 1
+    fi
+  fi
 )
 
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing Sioyek"
