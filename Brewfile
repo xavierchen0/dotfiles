@@ -27,6 +27,7 @@ brew "fastfetch"                               # System information tool
 brew "uv"                                      # Python package and env manager
 brew "typst"                                   # A typsetting compiler
 brew "cmake"                                   # Meta build system for C++
+brew "qt"                                      # Build and bundle Sioyek
 brew "ghostscript"                             # For PDFs
 brew "bitwarden-cli"                           # CLI for password manager
 brew "pgcli"                                   # Postgres DB Interface
