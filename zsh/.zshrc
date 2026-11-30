@@ -29,7 +29,6 @@ alias bb="brew bundle --verbose --no-upgrade"
 alias bu="brew upgrade --verbose --dry-run"
 alias tw="typst watch --open sioyek"
 alias -s pdf=sioyek
-alias crun="clang++ -std=c++20 -Wall -Weffc++ -Wextra -Wconversion -Wsign-conversion -Werror -g -O0"
 alias qleft="qmk flash -kb lily58/rev1 -km my_lily58 -e CONVERT_TO=rp2040_ce -bl uf2-split-left"
 alias qright="qmk flash -kb lily58/rev1 -km my_lily58 -e CONVERT_TO=rp2040_ce -bl uf2-split-right"
 
@@ -93,3 +92,7 @@ export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 
 # -- Sioyek Build --
 alias sioyek="/Applications/sioyek.app/Contents/MacOS/sioyek"
+
+# -- Competitive programming --
+co() { g++ -std=c++17 -O2 -o "${1%.*}" $1 -Wall; }
+run() { co $1 && ./${1%.*} & fg; }
