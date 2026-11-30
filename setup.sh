@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 # ==========================================================
 # My setup code for a new machine (MacOS)
@@ -97,27 +97,19 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Creating syml
 
 # -- Set up QMK and link the Lily58 keymap --
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Setting up Lily58 keymap"
-qmk_home="$HOME/qmk_firmware"
 keymap_dir="$XDG_CONFIG_HOME/qmk/keymaps/my_lily58"
 if [[ ! -f "$keymap_dir/keymap.c" ]]; then
   printf 'Missing Lily58 keymap at %s/keymap.c\n' "$keymap_dir" >&2
   exit 1
 fi
 
-# QMK's installer uses uv, which the Brewfile already provides.
-uv_bin_dir=$(uv tool dir --bin)
-export PATH="$uv_bin_dir:$PATH"
-qmk_distrib="${QMK_DISTRIB_DIR:-$HOME/Library/Application Support/qmk}"
-if ! command -v qmk >/dev/null ||
-   { ! command -v arm-none-eabi-gcc >/dev/null && [[ ! -x "$qmk_distrib/bin/arm-none-eabi-gcc" ]]; }; then
-  qmk_installer=$(curl -fsSL https://install.qmk.fm)
-  /bin/sh -c "$qmk_installer" sh --confirm --skip-uv
+# Follow the macOS instructions at https://docs.qmk.fm/newbs_getting_started
+export PATH="${UV_TOOL_BIN_DIR:-$HOME/.local/bin}:$PATH"
+if ! command -v qmk >/dev/null; then
+  curl -fsSL https://install.qmk.fm | sh
 fi
 
-if [[ ! -e "$qmk_home/.git" ]]; then
-  git clone https://github.com/qmk/qmk_firmware.git "$qmk_home"
-fi
-cd "$qmk_home"
+qmk setup
+qmk_home=$(qmk env QMK_HOME)
 ensure_symlink "$keymap_dir" "$qmk_home/keyboards/lily58/keymaps/my_lily58"
-git submodule update --init --recursive
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Setting up Lily58 keymap"
