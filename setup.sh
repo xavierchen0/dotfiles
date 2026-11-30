@@ -81,8 +81,6 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing vi
 install_sioyek() (
   apps_dir="$1"
   app="$apps_dir/sioyek.app"
-  mupdf_version=1.28.7
-  mupdf_sha256=4052527c5064dc15033f8c2d842665afd409be520c9f52945ef703e5dec9d3ea
 
   check_existing_app() {
     if [[ -L "$app" || ! -x "$app/Contents/MacOS/sioyek" ||
@@ -94,30 +92,24 @@ install_sioyek() (
 
   if [[ -e "$app" || -L "$app" ]]; then
     check_existing_app || return 1
-    if [[ "$(plutil -extract SioyekMuPDFVersion raw "$app/Contents/Info.plist" 2>/dev/null)" == "$mupdf_version" ]] &&
-       codesign --verify --deep --strict "$app"; then
-      printf 'Reusing %s\n' "$app"
-      return 0
-    fi
   fi
 
   build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sioyek.XXXXXXXX")
   trap 'rm -rf "$build_dir"' EXIT
+  git clone --branch development --depth 1 https://github.com/ahrm/sioyek "$build_dir"
   cd "$build_dir"
-  git clone --branch development --depth 1 --recurse-submodules=zlib --shallow-submodules \
-    https://github.com/ahrm/sioyek source
+  mupdf_commit=$(git rev-parse HEAD:mupdf)
+  if [[ "$(plutil -extract SioyekMuPDFCommit raw "$app/Contents/Info.plist" 2>/dev/null)" == "$mupdf_commit" ]] &&
+     codesign --verify --deep --strict "$app"; then
+    printf 'Reusing %s\n' "$app"
+    return 0
+  fi
 
-  # The release archive includes MuPDF's patched OpenJPEG.
-  curl -fLsS --retry 3 "https://mupdf.com/downloads/archive/mupdf-${mupdf_version}-source.tar.gz" -o mupdf.tar.gz
-  printf '%s  mupdf.tar.gz\n' "$mupdf_sha256" | shasum -a 256 -c -
-  mkdir -p source/mupdf
-  tar -xzf mupdf.tar.gz --strip-components 1 -C source/mupdf
-
+  git submodule update --init --recursive --depth 1
   qt_bin="$(brew --prefix qt)/bin"
   qt_version=$("$qt_bin/qmake" -query QT_VERSION)
 
-  cd source
-  printf 'Building Sioyek with MuPDF %s and Qt %s.\n' "$mupdf_version" "$qt_version"
+  printf 'Building Sioyek with MuPDF commit %s and Qt %s.\n' "$mupdf_commit" "$qt_version"
   jobs=$(getconf _NPROCESSORS_ONLN)
   macos_version=$(sw_vers -productVersion)
   export MACOSX_DEPLOYMENT_TARGET="${macos_version%%.*}"
@@ -131,7 +123,7 @@ install_sioyek() (
   cp -R pdf_viewer/shaders "$resources/"
   cp pdf_viewer/{prefs,prefs_user,keys,keys_user}.config tutorial.pdf "$resources/"
   /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $PATH" sioyek.app/Contents/Info.plist
-  plutil -insert SioyekMuPDFVersion -string "$mupdf_version" sioyek.app/Contents/Info.plist
+  plutil -insert SioyekMuPDFCommit -string "$mupdf_commit" sioyek.app/Contents/Info.plist
   "$qt_bin/macdeployqt" sioyek.app -qmldir=pdf_viewer/touchui
   codesign --force --deep --sign - sioyek.app
 
