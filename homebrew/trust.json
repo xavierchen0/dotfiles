@@ -4,6 +4,7 @@
   ],
   "trustedformulae": [
     "felixkratz/formulae/borders",
-    "jandedobbeleer/oh-my-posh/oh-my-posh"
+    "jandedobbeleer/oh-my-posh/oh-my-posh",
+    "sass/sass/sass"
   ]
 }
