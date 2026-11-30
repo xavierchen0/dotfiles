@@ -34,7 +34,8 @@ brew "pgcli"                                   # Postgres DB Interface
 brew "postgresql@18"                           # Postgres DB
 brew "hugo"                                    # Static-site generator
 brew "go"                                      # Golang programming language
-brew "sass/sass/sass"                          # Dart Sass
+brew "sass/sass/sass",                         # Dart Sass
+     trusted: true
 brew "gcc"                                     # GCC compiler
 
 # -- Casks (GUI Apps) -- 
