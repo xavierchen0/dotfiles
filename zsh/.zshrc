@@ -23,6 +23,18 @@ function cfg() {
   cd "${XDG_CONFIG_HOME}"
 }
 
+togglescroll() {
+    if [[ $(defaults read -g com.apple.swipescrolldirection) == 1 ]]; then
+        defaults write -g com.apple.swipescrolldirection -bool false
+        echo "Natural scrolling: OFF"
+    else
+        defaults write -g com.apple.swipescrolldirection -bool true
+        echo "Natural scrolling: ON"
+    fi
+
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+}
+
 # -- Custom aliases --
 alias ls="eza --color=always --icons=always"
 alias bb="brew bundle --verbose --no-upgrade"
