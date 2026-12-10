@@ -12,6 +12,8 @@ vim.o.shada = "'100,<50,s10,:1000,/100,@100,h" -- Limit ShaDa file (for startup 
 
 vim.o.confirm = true                           -- Provide confirm message
 
+vim.o.updatetime = 2000                        -- :h 'updatetime' mainly for nohlsearch
+
 -- Sync with computer's clipboard
 vim.o.clipboard = "unnamedplus"
 
