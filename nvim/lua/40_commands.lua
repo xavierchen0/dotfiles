@@ -1,8 +1,3 @@
--- Command to update all plugins
-vim.api.nvim_create_user_command("PackUpdate", function()
-  vim.pack.update()
-end, { desc = "Update all packages" })
-
 -- Rename current file
 vim.api.nvim_create_user_command("RenameFile", function()
   local oldname = vim.api.nvim_buf_get_name(0)
