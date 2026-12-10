@@ -13,3 +13,6 @@ pgcli/log
 
 # nvim
 nvim.log
+
+# Oh My Posh
+/omp.cache
