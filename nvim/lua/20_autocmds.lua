@@ -59,6 +59,20 @@ f = function(event)
 end
 _G.Config.new_autocmd("BufReadPost", nil, f, "Go to last edit location when opening a new buffer")
 
+local last_buf, last_line
+f = function(event)
+  local line = vim.fn.line(".")
+  if event.buf == last_buf and line == last_line then
+    return
+  end
+  last_buf, last_line = event.buf, line
+
+  if vim.diagnostic.config().virtual_lines then
+    vim.diagnostic.show(nil, event.buf)
+  end
+end
+_G.Config.new_autocmd("CursorMoved", nil, f, "Refresh diagnostics on line change")
+
 local lsp_progress = {}
 f = function(event)
   local value = event.data.params.value
