@@ -74,7 +74,6 @@ printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Git Clone dot
 printf "%s%b%-8s%b%s %s\n" "[  " "${BLUE}" "WORKING" "${NC}" " ]" "Installing via Brewfile" 
 export XDG_CONFIG_HOME
 brew bundle install --file="${XDG_CONFIG_HOME}/Brewfile" --verbose --no-upgrade
-brew bundle cleanup --file="${XDG_CONFIG_HOME}/Brewfile"
 printf "%s%b%-8s%b%s %s\n" "[  " "${GREEN}" "  DONE" "${NC}" " ]" "Installing via Brewfile" 
 
 # -- Build Sioyek from https://github.com/ahrm/sioyek/discussions/1602 --
@@ -191,7 +190,8 @@ fi
 # Follow the macOS instructions at https://docs.qmk.fm/newbs_getting_started
 export PATH="${UV_TOOL_BIN_DIR:-$HOME/.local/bin}:$PATH"
 if ! command -v qmk >/dev/null; then
-  curl -fsSL https://install.qmk.fm | sh
+  brew_uv_prefix=$(brew --prefix uv)
+  curl -fsSL https://install.qmk.fm | sh -s -- --skip-uv --uv-install-dir="$brew_uv_prefix"
 fi
 
 qmk setup
