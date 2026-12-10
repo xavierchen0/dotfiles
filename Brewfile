@@ -65,6 +65,7 @@ cask "antigravity-cli"                         # CLI for Gemini
 cask "codex"                                   # CLI for Chatgpt
 cask "vlc"                                     # Video player
 cask "anki"                                    # Flash cards
+cask "chatgpt"                                 # Chatgpt
 
 # -- LSPs --
 brew "lua-language-server"                     # Lua language server
