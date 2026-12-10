@@ -1,10 +1,10 @@
 {
+  "trustedformulae": [
+    "dart-lang/dart/dart",
+    "felixkratz/formulae/borders",
+    "sass/sass/sass"
+  ],
   "trustedcasks": [
     "nikitabobko/tap/aerospace"
-  ],
-  "trustedformulae": [
-    "felixkratz/formulae/borders",
-    "jandedobbeleer/oh-my-posh/oh-my-posh",
-    "sass/sass/sass"
   ]
 }
