@@ -6,9 +6,9 @@ end
 _G.Config.new_autocmd("FileType", nil, f, "Proper 'formatoptions'")
 
 -- Highlight when yanking (copying) text
---  See `:help vim.hl.on_yank()`
+--  See `:help vim.hl.hl_op()`
 f = function()
-  vim.hl.on_yank()
+  vim.hl.hl_op()
 end
 _G.Config.new_autocmd("TextYankPost", nil, f, "Highlight when yanking (copying) text")
 
