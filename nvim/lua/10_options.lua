@@ -30,6 +30,7 @@ vim.o.splitright = true                   -- Vertical splits will be to the righ
 vim.o.winborder = "rounded"               -- Use border in floating windows
 vim.o.wrap = false                        -- Don't visually wrap lines (toggle with \w)
 vim.o.scrolloff = 10                      -- Minimal number of screen lines to keep above and below the cursor.
+vim.o.scrolloffpad = 1                    -- Keep the scroll margin at the end of the file.
 
 vim.o.cursorlineopt = "screenline,number" -- Show cursor line per screen line
 
