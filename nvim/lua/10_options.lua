@@ -65,5 +65,7 @@ vim.o.completeopt = "menuone,noselect,fuzzy,popup" -- Use custom behavior
 -- Set make program
 vim.o.makeprg ="cmake --build build"
 
--- :h vim._extui
-require("vim._core.ui2").enable({})
+-- :h ui2
+require("vim._core.ui2").enable({
+  msg = { targets = { progress = "msg" } },
+})
