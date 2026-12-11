@@ -66,7 +66,6 @@ cask "codex"                                   # CLI for Chatgpt
 cask "vlc"                                     # Video player
 cask "anki"                                    # Flash cards
 cask "chatgpt"                                 # Chatgpt
-cask "league-of-legends"                       # Stress-inducing game
 cask "discord"                                 # Communication with nerds
 
 # -- LSPs --
