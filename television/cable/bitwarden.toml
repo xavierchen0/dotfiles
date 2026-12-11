@@ -1,0 +1,11 @@
+[metadata]
+name = "bitwarden"
+description = "Search Bitwarden vault"
+requirements = ["bw", "jq"]
+
+[source]
+command = '''
+bw list items --nointeraction | jq -r '.[] | select(.type == 1) | [.id, .name, (.login.username // "")] | @tsv'
+'''
+display = "{split:\\t:1} ({split:\\t:2})"
+output = "{split:\\t:0}"
