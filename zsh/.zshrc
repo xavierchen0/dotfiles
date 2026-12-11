@@ -35,6 +35,14 @@ togglescroll() {
     /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 }
 
+# Bitwarden CLI
+bwp() {
+    local id
+    id=$(tv bitwarden) || return
+    [[ -n "$id" && "$id" != *$'\n'* ]] || return
+    bw get password "$id" --raw | pbcopy
+}
+
 # -- Custom aliases --
 alias ls="eza --color=always --icons=always"
 alias bb="brew bundle --verbose --no-upgrade"
@@ -43,6 +51,10 @@ alias tw="typst watch --open sioyek"
 alias -s pdf=sioyek
 alias qleft="qmk flash -kb lily58/rev1 -km my_lily58 -e CONVERT_TO=rp2040_ce -bl uf2-split-left"
 alias qright="qmk flash -kb lily58/rev1 -km my_lily58 -e CONVERT_TO=rp2040_ce -bl uf2-split-right"
+
+# Bitwarden CLI
+alias bwunlock='export BW_SESSION="$(bw unlock --raw)"'
+alias bwlock='bw lock && unset BW_SESSION'
 
 # git
 alias gss="git status"
