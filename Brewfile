@@ -66,6 +66,7 @@ cask "codex"                                   # CLI for Chatgpt
 cask "vlc"                                     # Video player
 cask "anki"                                    # Flash cards
 cask "chatgpt"                                 # Chatgpt
+cask "league-of-legends"                       # Stress-inducing game
 
 # -- LSPs --
 brew "lua-language-server"                     # Lua language server
