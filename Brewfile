@@ -38,6 +38,7 @@ brew "sass/sass/sass",                         # Dart Sass
      trusted: true
 brew "gcc"                                     # GCC compiler
 brew "gnu-time"                                # GNU program resource checker
+brew "ghcup"                                   # Haskell Compiler and stuffs
 
 # -- Casks (GUI Apps) -- 
 cask "karabiner-elements"                      # Keyboard macros and mapping
