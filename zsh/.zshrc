@@ -117,6 +117,9 @@ export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 # -- Sioyek Build --
 alias sioyek="/Applications/sioyek.app/Contents/MacOS/sioyek"
 
+# Haskell
+export PATH="$HOME/.ghcup/bin:$HOME/.cabal/bin:$PATH"
+
 # -- Competitive programming --
 co() { g++-16 -std=c++17 -O2 -o "${1%.*}" "$1" -Wall -Wextra -Wconversion -Wshadow -Wfloat-equal -Wduplicated-cond -Wlogical-op -Wno-sign-conversion -Wno-sign-compare; }
 cod() { g++-16 -std=c++17 -O1 -g -o "${1%.*}" "$1" -Wall -Wextra -Wconversion -Wshadow -Wfloat-equal -Wduplicated-cond -Wlogical-op -fsanitize=undefined,address -fno-sanitize-recover=all -Wno-sign-conversion -Wno-sign-compare; }
