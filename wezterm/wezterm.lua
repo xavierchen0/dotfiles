@@ -280,7 +280,7 @@ wezterm.on("gui-startup", function(cmd)
   })
 
   -- competitive programming workspace
-  local cp_cwd = wezterm.home_dir .. "/dev/cp"
+  local cp_cwd = wezterm.home_dir .. "/dev/compprog"
   local cp_tab1, cp_t1_pane1, cp_window = mux.spawn_window({
     workspace = "cp",
     cwd = cp_cwd,
