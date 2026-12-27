@@ -286,6 +286,13 @@ wezterm.on("gui-startup", function(cmd)
     cwd = cp_cwd,
   })
 
+  -- job box workspace
+  local jb_cwd = wezterm.home_dir .. "/dev/jobbox"
+  local jb_tab1, jb_t1_pane1, jb_window = mux.spawn_window({
+    workspace = "jb",
+    cwd = jb_cwd,
+  })
+
   -- Set default workspace
   mux.set_active_workspace("default")
 end)
