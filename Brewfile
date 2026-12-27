@@ -77,6 +77,7 @@ brew "tinymist"                                # LSP for Typst
 brew "harper"                                  # Grammar Checker LSP
 brew "llvm"                                    # Clangd C++ LSP
 brew "postgres-language-server"                # Postgres LSP
+brew "gopls"                                   # Golang LSP
 
 # -- Formatters --
 brew "stylua"                                  # Lua formatter
