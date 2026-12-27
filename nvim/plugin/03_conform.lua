@@ -15,6 +15,7 @@ require("conform").setup({
       "ruff_organize_imports",
     },
     sql = { "sqlfluff" },
+    go = { "gofmt" },
   },
   formatters = {
     prettier = {
